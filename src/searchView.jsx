@@ -4,27 +4,22 @@ import { Button } from './components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, } from './components/ui/dialog'
 import { Textarea } from './components/ui/textarea'
 import Tag from './components/tag'
-import Etat from './components/etat'
 import { Sheet,TagIcon } from 'lucide-react'
-const etats = ['En cours','En attente','Fini','Abandon']
 
 const searchView = ({ tags,active_tags,setActive_tags,search,setSearch }) => {
-    const [etat_actif,setEtat] = useState("Tous")
+    
     const ref=useRef(null)
+    const [added_tags,setAdded_tags] = useState([])
     
     return (
         <div className='bg-white w-[700px] h-[150px] border border-main rounded-lg flex flex-row items-center gap-10 p-4'>
 
-            <div className='flex flex-col gap-2.5 '>
+            <div className='flex flex-col gap-5 '>
                 <input ref={ref} onInput={()=>{
                     setTimeout(()=>{},300)
                     setSearch(ref.current.value)
                 }} className={'focus:border-main border bg-gray-100 border-main  p-2 rounded-full delay-200 h-[30px] w-[300px] placeholder-main'} placeholder='Chercher une idee...' />
-                <div className='flex flex-row gap-2.5'>
-                    {etats.map(e=>{
-                        return <Etat  etat={e} etat_actif={etat_actif} setEtat={setEtat}  />
-                    })}
-                </div>
+                
                 <div className='flex flex-row gap-2.5 flex-wrap'>
                     <div className='flex flex-row gap-2.5'>
                             {tags.map(t => {
@@ -43,7 +38,7 @@ const searchView = ({ tags,active_tags,setActive_tags,search,setSearch }) => {
                         <Textarea placeholder="Description du projet"></Textarea>
                         <div className='flex flex-row gap-2.5'>
                             {tags.map(t => {
-                                return <Tag tag={t} is_active={false} clickable={true}/>
+                                return <Tag tag={t} is_active={false} adding={true} added_tags={added_tags} setAdded_tags={setAdded_tags} clickable={true}/>
                             })}
                         </div>
                         <DialogFooter>

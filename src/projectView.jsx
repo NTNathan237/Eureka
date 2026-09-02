@@ -21,7 +21,14 @@ const themes_etats = {
     en_cours: "text-main bg-blue-300",
     fini: "text-[#009600] bg-green-300",
 };
-const projectView = ({ projets, projet_actif, setProjets }) => {
+const ecrit_etats = {
+    "en_attente" :'En attente',
+    "fini":'Fini',
+    'abandon':'Abandon',
+    "en_cours": 'En cours'
+}
+
+const projectView = ({ projets, projet_tag, projet_actif, setProjets }) => {
     let [etat, setEtat] = useState(null)
     const selRef = useRef(null)
     useEffect(() => {
@@ -36,14 +43,14 @@ const projectView = ({ projets, projet_actif, setProjets }) => {
             <select name="" ref={selRef} id="" className={`rounded-full w-[100px] text-[12px] p-0.5 font-medium ${themes_etats[etat]}`}
                 onChange={(e) => {
                     setEtat(e.target.value)
-                    setProjets(projets.with(projets.findIndex(p => projet_actif.id === p.id), {
+                    setProjets(projets.with(projets.findIndex(p => projet_actif.id_projet === p.id_projet), {
                         ...projet_actif,
                         etat: e.target.value
                     }))
                 }}
             >
                 {etats.map(e => {
-                    return <option value={e}>{e}</option>
+                    return <option value={e}>{ecrit_etats[e]}</option>
                 })}
             </select>
             <div className='text-[12px] '>
@@ -51,8 +58,8 @@ const projectView = ({ projets, projet_actif, setProjets }) => {
                 <p>Derniere mise à jour: <span className='text-main font-medium'>{formatter_date(projet_actif.date_modification)}</span></p>
             </div>
             <div className='flex flex-row gap-2.5 items-center justify-center'>
-                {projet_actif.tags.split(',').map(t => {
-                    return <Tag tag={t} is_active={false} clickable={false} />
+                {projet_tag.filter(pt=>pt.projet_id===projet_actif.id_projet).map(pt=>{
+                    return <Tag libelle={pt.libelle} is_active={false} clickable={false} />
                 })}
             </div>
             <h3 className='text-main font-medium text-[17px]'>Description</h3>
