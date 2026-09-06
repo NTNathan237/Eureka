@@ -109,7 +109,10 @@ const mockprojet_tag = [
   { projet_id: 7, libelle: 'Film' },
   { projet_id: 8, libelle: 'Jeux vidéo' },
   { projet_id: 9, libelle: 'Photographie' },
-  { projet_id: 10, libelle: 'Cuisine' }
+  { projet_id: 10, libelle: 'Cuisine' },
+  { projet_id: 14, libelle: 'informatique' },
+  { projet_id: 14, libelle: 'informatique' },
+  { projet_id: 17, libelle: 'informatique' }
 ]
 
 export {mockProjets,mockprojet_tag,mocktags}

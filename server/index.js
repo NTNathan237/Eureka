@@ -37,7 +37,15 @@ app.delete("/eureka/projet/:id", (req, res) => {
       console.error("Erreur DB: ", err);
       res.sendStatus(500);
     } else {
-      res.sendStatus(200);
+      const sql_del_projet_tag = "DELETE FROM projet_tag WHERE projet_id=$1";
+      DB.query(sql_del_projet_tag, [id_projet], (err, result) => {
+        if (err) {
+          console.error("Erreur DB: ", err);
+          res.sendStatus(500);
+        } else {
+          res.sendStatus(200);
+        }
+      });
     }
   });
 });
@@ -45,9 +53,9 @@ app.delete("/eureka/projet/:id", (req, res) => {
 app.post("/eureka/projet", (req, res) => {
   const { titre, description, etat, chemin_dossier, notes, tags } = req.body;
   if (!Array.isArray(tags)) {
-    res.status(400).json({err:"Format de tags invalide"});
+    res.status(400).json({ err: "Format de tags invalide" });
   } else {
-    const sql_insert_projet = 
+    const sql_insert_projet =
       "INSERT INTO projet(titre,description,etat,chemin_dossier,notes) VALUES($1,$2,$3,$4,$5) RETURNING id_projet";
     DB.query(
       sql_insert_projet,
@@ -57,13 +65,12 @@ app.post("/eureka/projet", (req, res) => {
           console.error("Erreur DB: ", err);
           res.sendStatus(500);
         } else {
-            console.log(result)
-            const sql_insert_tags = `${tags
+          const sql_insert_tags = `${tags
             .map((t) => {
               return ` INSERT INTO projet_tag(projet_id,tag_id) VALUES(${result.rows[0].id_projet},${t})`;
             })
             .join(";")}`;
-            console.log(sql_insert_tags)
+
           await DB.query(sql_insert_tags);
           res.status(200).json(result);
         }
@@ -74,7 +81,7 @@ app.post("/eureka/projet", (req, res) => {
 
 app.put("/eureka/projet/:id", (req, res) => {
   const id_projet = req.params.id;
-  const { titre, description, etat, chemin_dossier, notes } = req.body;
+  const { titre, description, etat, chemin_dossier, notes, tags } = req.body;
   const sql_update_projet =
     "UPDATE projet SET titre=$1,description=$2,etat=$3,chemin_dossier=$4,notes=$5 WHERE id_projet=$6";
   DB.query(
@@ -85,10 +92,40 @@ app.put("/eureka/projet/:id", (req, res) => {
         console.error("Erreur DB: ", err);
         res.sendStatus(500);
       } else {
-        res.sendStatus(200);
+        const sql_del_projet_tag =
+          "DELETE FROM projet_tag WHERE projet_id = $1";
+        DB.query(sql_del_projet_tag, [id_projet], async (err, result) => {
+          if (err) {
+            console.error("Erreur DB: ", err);
+            res.sendStatus(500);
+          } else {
+            const sql_insert_tags = `${tags
+              .map((t) => {
+                return ` INSERT INTO projet_tag(projet_id,tag_id) VALUES(${id_projet},${t})`;
+              })
+              .join(";")}`;
+
+            await DB.query(sql_insert_tags);
+            res.status(200).json(result);
+          }
+        });
       }
     },
   );
+});
+
+app.put("/eureka/projet/:id/etat", (req, res) => {
+  const id_projet = req.params.id;
+  const { etat } = req.body;
+  const sql_update_etat_projet = "UPDATE projet SET etat=$1 WHERE id_projet=$2";
+  DB.query(sql_update_etat_projet, [etat, id_projet], (err, result) => {
+    if (err) {
+      console.error("Erreur DB: ", err);
+      res.sendStatus(500);
+    } else {
+      res.sendStatus(200);
+    }
+  });
 });
 
 app.post("/eureka/tag", (req, res) => {
@@ -124,14 +161,22 @@ app.delete("/eureka/tag/:id", (req, res) => {
       console.error("Erreur DB: ", err);
       res.sendStatus(500);
     } else {
-      res.sendStatus(200);
-    }
-  });
-});
+      const sql_del_projet_tag = "DELETE FROM projet_tag WHERE tag_id=$1";
+      DB.query(sql_del_projet_tag, [id_tag], (err, result) => {
+        if (err) { 
+          console.error("Erreur DB: ", err); 
+          res.sendStatus(500); 
+        } else { 
+          res.sendStatus(200); 
+        } 
+      }); 
+    } 
+  }); 
+}); 
 
 app.get("/eureka/projet_tag", (req, res) => {
   const sql_get_projet_tag =
-    "SELECT p.id,t.libelle AS libelle FROM projet p INNER JOIN projet_tag pt ON pt.projet_id=p.id_projet INNER JOIN tag t ON pt.tag_id=t.id_tag GROUP BY p.id_projet";
+    "SELECT p.id_projet AS projet_id,t.libelle AS libelle FROM projet p INNER JOIN projet_tag pt ON pt.projet_id=p.id_projet INNER JOIN tag t ON pt.tag_id=t.id_tag ";
   DB.query(sql_get_projet_tag, [], (err, result) => {
     if (err) {
       console.error("Erreur DB: ", err);
@@ -184,7 +229,7 @@ app.post("/eureka/projet/:id/ouvrir-dossier", async (req, res) => {
 
 app.post("/eureka/projet/:id/selectionner-dossier", async (req, res) => {
   try {
-    if (process.platform !== "win32") { 
+    if (process.platform !== "win32") {
       return res
         .status(501)
         .json({ error: "Fonctionnalité non supportée sur cette plateforme" });
