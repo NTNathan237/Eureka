@@ -19,9 +19,9 @@ function App() {
     queryKey: ['tag'],
     queryFn: () => getItem('tag'),
   })
-  const {isLoading:isLoadingProjet_tag,data:dataProjet_tag,error:errorProjet_tag,isSuccess:isSuccessProjet_tag} = useQuery({
-    queryKey:["projet_tag"],
-    queryFn:()=>getItem('projet_tag'),
+  const { isLoading: isLoadingProjet_tag, data: dataProjet_tag, error: errorProjet_tag, isSuccess: isSuccessProjet_tag } = useQuery({
+    queryKey: ["projet_tag"],
+    queryFn: () => getItem('projet_tag'),
   })
 
   if (errorProjets || errorTags || errorProjet_tag) { console.error(errorProjets || errorTags || errorProjet_tag) }
@@ -66,7 +66,7 @@ function App() {
           <ListView projets={projets} projet_tag={projet_tag} projet_actif_id={projet_actif_id} search={search} setActive_id={setActive_id} active_tags={active_tags} setProjets={setProjets} />
           <section className='flex flex-col gap-5'>
             <SearchView projets={projets} setAdded_tags={setAdded_tags} added_tags={added_tags} projet_actif_id={projet_actif_id} projet_tag={projet_tag} setProjet_tag={setProjet_tag} setSearch={setSearch} tags={tags} active_tags={active_tags} setActive_tags={setActive_tags} />
-            <ProjectView projet_actif_id={projet_actif_id}  setAdded_tags={setAdded_tags} added_tags={added_tags} projet_tag={projet_tag} setActive_id={setActive_id} setProjets={setProjets} projets={projets} tags={tags} />
+            <ProjectView projet_actif_id={projet_actif_id} setAdded_tags={setAdded_tags} added_tags={added_tags} projet_tag={projet_tag} setActive_id={setActive_id} setProjets={setProjets} projets={projets} tags={tags} />
           </section>
         </div>
       </main>

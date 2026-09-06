@@ -163,16 +163,16 @@ app.delete("/eureka/tag/:id", (req, res) => {
     } else {
       const sql_del_projet_tag = "DELETE FROM projet_tag WHERE tag_id=$1";
       DB.query(sql_del_projet_tag, [id_tag], (err, result) => {
-        if (err) { 
-          console.error("Erreur DB: ", err); 
-          res.sendStatus(500); 
-        } else { 
-          res.sendStatus(200); 
-        } 
-      }); 
-    } 
-  }); 
-}); 
+        if (err) {
+          console.error("Erreur DB: ", err);
+          res.sendStatus(500);
+        } else {
+          res.sendStatus(200);
+        }
+      });
+    }
+  });
+});
 
 app.get("/eureka/projet_tag", (req, res) => {
   const sql_get_projet_tag =
@@ -215,9 +215,6 @@ app.post("/eureka/projet/:id/ouvrir-dossier", async (req, res) => {
     execFile("explorer", ["/open,", cheminDossier], (error) => {
       if (error) {
         console.error("Error opening folder:", error);
-        return res
-          .status(500)
-          .json({ error: "Erreur lors de l'ouverture du dossier" });
       }
       res.json({ success: true });
     });
@@ -244,37 +241,50 @@ app.post("/eureka/projet/:id/selectionner-dossier", async (req, res) => {
       }
     `;
 
-    execFile("powershell", ["-Command", psScript], (error, stdout) => {
-      if (error) {
-        console.error("Error selecting folder:", error);
-        return res
-          .status(500)
-          .json({ error: "Erreur lors de la sélection du dossier" });
-      }
+    execFile(
+      "powershell",
+      [
+        "-NoProfile", // ne charge pas $PROFILE (souvent le plus gros gain)
+        "-NoLogo", // n'affiche pas la bannière PowerShell
+        "-NonInteractive", // pas de prompt interactif, exécution directe
+        "-ExecutionPolicy",
+        "Bypass", // évite la vérification de policy à chaque lancement
+        "-Sta", // mode Single-Threaded Apartment, requis par WinForms, évite un fallback lent
+        "-Command",
+        psScript,
+      ],
+      (error, stdout) => {
+        if (error) {
+          console.error("Error selecting folder:", error);
+          return res
+            .status(500)
+            .json({ error: "Erreur lors de la sélection du dossier" });
+        }
 
-      const selectedPath = stdout.trim();
-      if (!selectedPath) {
-        return res.status(400).json({ error: "Aucun dossier sélectionné" });
-      }
+        const selectedPath = stdout.trim();
+        if (!selectedPath) {
+          return res.status(400).json({ error: "Aucun dossier sélectionné" });
+        }
 
-      // Update database
-      DB.query(
-        "UPDATE projet SET chemin_dossier = $1 WHERE id_projet = $2",
-        [selectedPath, id_projet],
-        (err, result) => {
-          if (err) {
-            console.error("Error updating database:", err);
-            return res
-              .status(500)
-              .json({ error: "Erreur lors de la mise à jour du dossier" });
-          }
-          if (result.rowCount === 0) {
-            return res.status(404).json({ error: "Projet non trouvé" });
-          }
-          res.json({ chemin_dossier: selectedPath });
-        },
-      );
-    });
+        // Update database
+        DB.query(
+          "UPDATE projet SET chemin_dossier = $1 WHERE id_projet = $2",
+          [selectedPath, id_projet],
+          (err, result) => {
+            if (err) {
+              console.error("Error updating database:", err);
+              return res
+                .status(500)
+                .json({ error: "Erreur lors de la mise à jour du dossier" });
+            }
+            if (result.rowCount === 0) {
+              return res.status(404).json({ error: "Projet non trouvé" });
+            }
+            res.json({ chemin_dossier: selectedPath });
+          },
+        );
+      },
+    );
   } catch (error) {
     console.error("Error in selectionner-dossier:", error);
     res.status(500).json({ error: "Erreur lors de la sélection du dossier" });

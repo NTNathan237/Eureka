@@ -7,7 +7,7 @@ import { Separator } from './components/ui/separator'
 import { ChartArea, Folder, Check } from 'lucide-react'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, } from './components/ui/dialog'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { updateEtatProjet } from './lib/api'
+import { selectionnerDossier, updateEtatProjet, ouvrirDossier } from './lib/api'
 import { projetSchema } from './lib/zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -51,6 +51,22 @@ const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_ta
         }
 
     })
+    const dossiermutation = useMutation({
+        mutationFn: () => selectionnerDossier(projet_actif_id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['projet'] })
+        }
+    })
+    const ouvrirDossierMutation = useMutation({
+        mutationFn: () => ouvrirDossier(projet_actif_id),
+        onError: (err) => {
+            console.error(`Erreur lors de l'ouverture du dossier ${err}`)
+        }
+    })
+    const handleDossierMutation = () => {
+        dossiermutation.mutate()
+    }
+
     const handleUpdate = () => {
         updatemutation.mutate()
     }
@@ -65,6 +81,7 @@ const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_ta
     }, [projet_actif])
 
     const { register, reset, handleSubmit, formState, setValue, setValues } = useForm({ resolver: zodResolver(projetSchema) })
+
     useEffect(() => {
         try {
             setValue('tags', added_tags.join(','))
@@ -73,6 +90,7 @@ const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_ta
             console.log(err)
         }
     }, [added_tags])
+
     useEffect(() => {
         setNouveau(false)
     }, [formState.isSubmitted])
@@ -112,7 +130,7 @@ const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_ta
                     <div className='p-2.5 pb-7 w-[80%] text-main rounded-lg'>{projet_actif.description}</div>
                     <div className='flex flex-row justify-between w-[90%]'>
                         <h3 className='text-main font-medium text-[17px]'>Notes de travail</h3>
-                        <Dialog>
+                        <Dialog >
                             <DialogTrigger><Button variant='outline' className='bg-main/2 text-main border border-main'>Modifier</Button></DialogTrigger>
 
                             <DialogContent>
@@ -165,7 +183,14 @@ const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_ta
                     <Textarea className='bg-main/20 p-5 pb-7 py-3 w-[90%] text-main rounded-lg' value={projet_actif.notes}></Textarea>
                     <div className='gap-5 flex self-center'>
                         <Button variant='full' className={'bg-main text-white'} ><ChartArea color='white' />Analyser le projet</Button>
-                        <Button variant='outline' className={'bg-main/5 text-main border border-main'} ><Folder fill='#064a8f' />Ouvrir le dossier</Button>
+                        {projet_actif.chemin_dossier ?
+                            <>
+                                <Button variant='outline' onClick={() => ouvrirDossierMutation.mutate()} className={'bg-main/5 text-main border border-main'} ><Folder fill='#064a8f' />Ouvrir le dossier</Button>
+                                <Button variant='outline' onClick={handleDossierMutation} className={'bg-main/5 text-main border border-main'} ><Folder fill='#064a8f' />Modifier le dossier</Button>
+                            </>
+                            :
+                            <Button variant='outline' onClick={handleDossierMutation} className={'bg-main/5 text-main border border-main'} ><Folder fill='#064a8f' />Selectionner le dossier</Button>
+                        }
                     </div>
                 </div>
                 : <div className='bg-white w-[100%] h-[750px] border border-main rounded-t-lg flex flex-col p-5 items-center gap-5'>

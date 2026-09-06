@@ -12,9 +12,10 @@ import { tagSchema, projetSchema } from './lib/zod'
 import { Form } from 'radix-ui'
 import { createTag, createProject } from './lib/api'
 
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 
-const searchView = ({ tags, active_tags,added_tags,setAdded_tags, setActive_tags, search, setSearch }) => {
+const searchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_tags, search, setSearch }) => {
     const TagForm = useForm({ resolver: zodResolver(tagSchema) })
     const ProForm = useForm({ resolver: zodResolver(projetSchema) })
 
@@ -22,7 +23,34 @@ const searchView = ({ tags, active_tags,added_tags,setAdded_tags, setActive_tags
     const formref = useRef(null)
     const form2ref = useRef(null)
     const tagref = useRef(null)
-    
+    let [nouveauP, setNouveauP] = useState(false)
+    let [nouveauT, setNouveauT] = useState(false)
+    const queryClient = useQueryClient()
+
+    const createProjetMutation = useMutation({
+        mutationFn: (data) => createProject(data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['projet'] })
+            setNouveauP(false)
+            resetProjet()
+        }
+    })
+
+    const createTagMutation = useMutation({
+        mutationFn: (data) => createTag(data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['tag'] })
+            setNouveauT(false)
+            resetTag()
+        }
+    })
+
+    const SubmitProjet = (data) => {
+        createProjetMutation.mutate(data)
+    }
+    const SubmitTag = (data) => {
+        createTagMutation.mutate(data)
+    }
 
     useEffect(() => {
         try {
@@ -37,14 +65,14 @@ const searchView = ({ tags, active_tags,added_tags,setAdded_tags, setActive_tags
     return (
         <div className='bg-white w-[700px] h-[150px] border border-main rounded-lg flex flex-row items-center gap-10 p-4'>
 
-            <div className='flex flex-col gap-5 '>
+            <div className='flex flex-col gap-5 w-[300px]'>
                 <input ref={ref} onInput={() => {
                     setTimeout(() => { }, 300)
                     setSearch(ref.current.value)
                 }} className={'focus:border-main border bg-gray-100 border-main  p-2 rounded-full delay-200 h-[30px] w-[300px] placeholder-main'} placeholder='Chercher une idee...' />
 
 
-                <div className='flex flex-row gap-2.5 w-[10%]'>
+                <div className='flex flex-row gap-2.5 w-[300px] flex-wrap'>
                     {tags.map(t => {
                         return <Tag tag={t} is_active={false} searching={true} adding={false} clickable={true} setActive_tags={setActive_tags} active_tags={active_tags} />
                     })}
@@ -52,12 +80,12 @@ const searchView = ({ tags, active_tags,added_tags,setAdded_tags, setActive_tags
 
             </div>
             <div className='flex flex-col gap-2.5 '>
-                <Dialog>
-                    <DialogTrigger className={' flex bg-main rounded-lg flex-row items-center px-1.5 py-0.5'}><Sheet color='white' /><Button className={' font-semibold   text-white  border border-main'}>Ajouter un projet</Button></DialogTrigger>
+                <Dialog open={nouveauP}>
+                    <DialogTrigger onClick={() => { setNouveauP(true) }} className={' flex bg-main rounded-lg flex-row items-center px-1.5 py-0.5'}><Sheet color='white' /><Button className={' font-semibold   text-white  border border-main'}>Ajouter un projet</Button></DialogTrigger>
 
                     <DialogContent className={'bg-white/80'}>
                         <DialogHeader className={'text-main font-bold'}>Ajouter un projet</DialogHeader>
-                        <form onSubmit={ProForm.handleSubmit(createProject)} ref={form2ref} className='mb-5 bg-whitesmoke gap-2.5 flex flex-col'>
+                        <form onSubmit={ProForm.handleSubmit(SubmitProjet)} ref={form2ref} className='mb-5 bg-whitesmoke gap-2.5 flex flex-col'>
                             {ProForm.formState.isSubmitting ?
                                 <>
                                     <div className='flex flex-row gap-2.5 text-[20px] font-bold '>
@@ -70,7 +98,7 @@ const searchView = ({ tags, active_tags,added_tags,setAdded_tags, setActive_tags
                                     </DialogFooter>
                                 </>
                                 :
-                                ProForm.formState.isSubmitSuccessful ?
+                                ProForm.formState.isSubmitSuccessful && !nouveauP ?
                                     <div className='flex flex-row gap-2.5 text-[20px] font-bold '>
                                         <Check className={'size-10 text-main'} />
                                         <span>Ajout effectué</span>
@@ -96,19 +124,17 @@ const searchView = ({ tags, active_tags,added_tags,setAdded_tags, setActive_tags
                                             <Button type='submit' className={'bg-main text-white px-4 py-2 rounded-lg border border-main'}>Ajouter</Button>
                                         </DialogFooter>
                                     </>
-
                             }
-
                         </form>
                     </DialogContent>
                 </Dialog>
 
-                <Dialog>
-                    <DialogTrigger><Button className={'border-main text-main border-main border bg-main/5 rounded-lg py-2 px-4'} ><TagIcon fill="#064a8f" />Ajouter un tag</Button></DialogTrigger>
+                <Dialog open={nouveauT}>
+                    <DialogTrigger><Button onClick={() => setNouveauT(true)} className={'border-main text-main border-main border bg-main/5 rounded-lg py-2 px-4'} ><TagIcon fill="#064a8f" />Ajouter un tag</Button></DialogTrigger>
 
                     <DialogContent className={'bg-white/80'}>
                         <DialogHeader className={'text-main font-bold'}>Ajouter un tag</DialogHeader>
-                        <form onSubmit={TagForm.handleSubmit(createTag)} ref={formref}>
+                        <form onSubmit={TagForm.handleSubmit(SubmitTag)} ref={formref}>
                             {TagForm.formState.isSubmitting ?
                                 <>
                                     <div className='flex flex-row gap-2.5 text-[20px] font-bold bg-main/10'>
@@ -121,7 +147,7 @@ const searchView = ({ tags, active_tags,added_tags,setAdded_tags, setActive_tags
                                     </DialogFooter>
                                 </>
                                 :
-                                !TagForm.formState.isSubmitSuccessful ?
+                                !TagForm.formState.isSubmitSuccessful && nouveauT ?
                                     <>
                                         <input placeholder='Libelle du tag' className='mb-5 bg-whitesmoke p-1 border border-black rounded-lg' {...TagForm.register('libelle')} />
                                         {TagForm.formState.errors.libelle && <p>{TagForm.formState.errors.libelle.message}</p>}
