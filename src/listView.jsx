@@ -1,9 +1,6 @@
-import React, { useEffect } from 'react'
 import Project from './components/project'
-import { QueryClient,useSuspenseQuery,useMutation } from '@tanstack/react-query';
-import { getItem } from './lib/api';
-import { Spinner } from './components/ui/spinner';
-const ListView = ({ projets,projet_tag, projet_actif_id, setActive_id, active_tags, search }) => {
+
+const ListView = ({ projets, projet_tag, projet_actif_id, setActive_id, active_tags, search }) => {
 
 
   return (
@@ -14,17 +11,17 @@ const ListView = ({ projets,projet_tag, projet_actif_id, setActive_id, active_ta
         </div>
 
         <div className='flex flex-col gap-0'>
-    
+
           {projets.map(p => {
- 
+
             const match_search = p.titre.toLowerCase().includes(search.toLowerCase()) || search.trim() === ''
-            
-            let projet_actif_tags=[]
-            projet_tag.filter(pt=>p.id_projet===pt.projet_id).forEach(mt=>{projet_actif_tags.push(mt.libelle)})
 
-            const match_tags = projet_actif_tags.length===0 || projet_actif_tags.some(pt=>active_tags.includes(pt)) || active_tags.length===0
+            let projet_actif_tags = []
+            projet_tag.filter(pt => p.id_projet === pt.projet_id).forEach(mt => { projet_actif_tags.push(mt.libelle) })
 
-            if(match_tags && match_search){
+            const match_tags = projet_actif_tags.length === 0 || projet_actif_tags.some(pt => active_tags.includes(pt)) || active_tags.length === 0
+
+            if (match_tags && match_search) {
               return <Project key={p.id_projet} projet={p} projet_actif_id={projet_actif_id} setActive_id={setActive_id} />
             }
           })}

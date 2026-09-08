@@ -1,12 +1,10 @@
-import { useRef, useState, useContext, useEffect } from 'react'
-import { Folder, Tag, Lightbulb, } from 'lucide-react'
+import { useState } from 'react'
+import { Lightbulb, } from 'lucide-react'
 import ListView from './listView'
-import { Spinner } from './components/ui/spinner'
 import SearchView from './searchView'
 import ProjectView from './projectView'
 import './App.css'
-import { mockProjets, mockprojet_tag, mocktags } from './assets/mock'
-import { QueryCache, QueryClient, QueryClientProvider, useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { getItem } from './lib/api'
 
 

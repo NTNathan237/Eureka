@@ -1,12 +1,12 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Tag, Trash2Icon } from 'lucide-react'
 import { Button } from './ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTrigger, } from './ui/dialog'
 import { deleteItem } from '../lib/api'
 import { useQueryClient, useMutation } from '@tanstack/react-query'
-const tag = ({ tag, is_active, adding = false, searching = false, libelle = null, added_tags, setAdded_tags, setActive_tags, active_tags, clickable = false }) => {
+const tag = ({ tag, adding = false, searching = false, libelle = null, added_tags, setAdded_tags, setActive_tags, active_tags, clickable = false }) => {
 
-    const [active, setActive] = useState(is_active)
+    const [active, setActive] = useState(false)
     const [isopen, setIsopen] = useState(false)
 
     const queryClient = useQueryClient()

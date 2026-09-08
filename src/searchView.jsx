@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { Input } from './components/ui/input'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from './components/ui/button'
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, } from './components/ui/dialog'
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTrigger, } from './components/ui/dialog'
 import { Textarea } from './components/ui/textarea'
 import { Spinner } from './components/ui/spinner'
 import Tag from './components/tag'
@@ -9,9 +8,7 @@ import { Check, Sheet, TagIcon, } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { tagSchema, projetSchema } from './lib/zod'
-import { Form } from 'radix-ui'
 import { createTag, createProject } from './lib/api'
-
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 
@@ -73,7 +70,7 @@ const SearchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
                 <div className='flex flex-row gap-2.5 w-[300px] flex-wrap'>
                     {tags ?
                         tags.map(t => {
-                            return <Tag key={t.id_tag} tag={t} is_active={false} searching={true} adding={false} clickable={true} setActive_tags={setActive_tags} active_tags={active_tags} />
+                            return <Tag key={t.id_tag} tag={t} searching={true} adding={false} clickable={true} setActive_tags={setActive_tags} active_tags={active_tags} />
                         }) :
                         <div>
                             Aucun tag pour l'instant......
@@ -117,7 +114,7 @@ const SearchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
 
                                         <div className='flex flex-row gap-2.5 flex-wrap'>
                                             {tags.map(t => {
-                                                return <Tag tag={t} is_active={false} adding={true} searching={false} active_tags={active_tags} setActive_tags={setActive_tags} added_tags={added_tags} setAdded_tags={setAdded_tags} clickable={true} />
+                                                return <Tag tag={t} adding={true} searching={false} active_tags={active_tags} setActive_tags={setActive_tags} added_tags={added_tags} setAdded_tags={setAdded_tags} clickable={true} />
                                             })}
 
                                         </div>
@@ -168,9 +165,7 @@ const SearchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
                             }</form>
                     </DialogContent>
                 </Dialog>
-
             </div>
-
         </div>
     )
 }

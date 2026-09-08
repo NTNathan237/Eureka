@@ -1,17 +1,17 @@
-import React, { use, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from './components/ui/button'
 import { Textarea } from './components/ui/textarea'
 import Tag from './components/tag'
 import { Spinner } from './components/ui/spinner'
-import { Separator } from './components/ui/separator'
 import { ChartArea, Folder, Check } from 'lucide-react'
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, } from './components/ui/dialog'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTrigger, } from './components/ui/dialog'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { selectionnerDossier, updateEtatProjet, ouvrirDossier } from './lib/api'
 import { projetSchema } from './lib/zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { updateProjet } from './lib/api'
+
 const etats = ["en_cours", "abandon", "fini", "en_attente"]
 
 function formatter_date(date) {
@@ -37,11 +37,12 @@ const ecrit_etats = {
 
 const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, projet_actif_id }) => {
     const projet_actif = projets.find(p => p.id_projet === projet_actif_id)
+    const projet_tags = projet_tag.filter(pt => pt.projet_id === projet_actif_id)
     const { register, reset, handleSubmit, formState, setValue, } = useForm({ resolver: zodResolver(projetSchema) })
 
     let [etat, setEtat] = useState("en_attente")
-    let [projet_tags, setTags] = useState([])
     let [nouveau, setNouveau] = useState(false)
+
 
     const queryClient = useQueryClient()
     const updateEtatmutation = useMutation({
@@ -89,7 +90,7 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
             setTags(projet_tag.filter(pt => pt.projet_id === projet_actif.id_projet))
             setEtat(projet_actif.etat)
         }
-    }, [projet_actif,projet_tag])
+    }, [projet_actif, projet_tag])
 
 
     useEffect(() => {
@@ -129,7 +130,7 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
                     <div className='flex flex-row gap-2.5 w-[50%] items-baseline flex-wrap justify-baseline'>
                         {projet_tags.map(t => {
 
-                            return <Tag libelle={t.libelle} is_active={false} clickable={false} />
+                            return <Tag libelle={t.libelle} adding={false} clickable={false} />
                         })}
                     </div>
                     <h3 className='text-main font-medium text-[17px]'>Description</h3>
@@ -170,7 +171,7 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
 
                                                 <div className='flex flex-row gap-2.5 flex-wrap'>
                                                     {tags.map(t => {
-                                                        return <Tag tag={t} is_active={false} adding={true} searching={false} added_tags={added_tags} setAdded_tags={setAdded_tags} clickable={true} />
+                                                        return <Tag tag={t} adding={true} searching={false} added_tags={added_tags} setAdded_tags={setAdded_tags} clickable={true} />
                                                     })}
 
                                                 </div>

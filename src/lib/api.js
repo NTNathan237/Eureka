@@ -37,6 +37,9 @@ const getItem = async (item) => {
   try {
     let response = await fetch(`${API_URL}/${item}`);
     response = await response.json();
+    if (!response.ok) {
+      throw new Error("Erreur lors de l'ajout du tag");
+    }
     return response;
   } catch (err) {
     throw new Error(`Erreur lors de la recuperation de ${item}`);
@@ -47,7 +50,9 @@ const deleteItem = async (id, item) => {
     let response = await fetch(`${API_URL}/${item}/${id}`, {
       method: "DELETE",
     });
-
+    if (!response.ok) {
+      throw new Error("Erreur lors de l'ajout du tag");
+    }
     return response;
   } catch (err) {
     throw new Error(`Erreur lors de la supression du ${item}`);
@@ -65,7 +70,9 @@ const updateProjet = async (id, data) => {
         tags: data.tags.split(","),
       }),
     });
- 
+    if (!response.ok) {
+      throw new Error("Erreur lors de l'ajout du tag");
+    }
     return response;
   } catch (err) {
     throw new Error(`Erreur lors de la mise a jour du projet: ${err}`);
@@ -80,7 +87,9 @@ const updateEtatProjet = async (id, etat) => {
       },
       body: JSON.stringify({ etat }),
     });
-
+    if (!response.ok) {
+      throw new Error("Erreur lors de l'ajout du tag");
+    }
     return response;
   } catch (err) {
     throw new Error(`Erreur lors de la mise a jour du projet`);
@@ -95,7 +104,9 @@ const selectionnerDossier = async (id) => {
         "Content-Type": "application/json",
       },
     });
-
+    if (!response.ok) {
+      throw new Error("Erreur lors de l'ajout du tag");
+    }
     return response;
   } catch (err) {
     throw new Error(`Erreur lors de la mise a jour du projet ${err}`);
@@ -109,7 +120,9 @@ const ouvrirDossier = async (id) => {
         "Content-Type": "application/json",
       },
     });
-
+    if (!response.ok) {
+      throw new Error("Erreur lors de l'ajout du tag");
+    }
     return response;
   } catch (err) {
     throw new Error(`Erreur lors de la mise a jour du projet ${err}`);
