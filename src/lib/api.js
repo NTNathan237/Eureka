@@ -29,8 +29,9 @@ const createProject = async (data) => {
   });
   if (!response.ok) {
     throw new Error("Erreur lors de l'ajout du projet");
+  } else {
+    return response;
   }
-  return response.json();
 };
 const getItem = async (item) => {
   try {
@@ -46,14 +47,13 @@ const deleteItem = async (id, item) => {
     let response = await fetch(`${API_URL}/${item}/${id}`, {
       method: "DELETE",
     });
-    response = await response.json();
+
     return response;
   } catch (err) {
     throw new Error(`Erreur lors de la supression du ${item}`);
   }
 };
 const updateProjet = async (id, data) => {
-  console.log(data);
   try {
     let response = await fetch(`${API_URL}/projet/${id}`, {
       method: "PUT",
@@ -61,14 +61,11 @@ const updateProjet = async (id, data) => {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        titre: data.titre,
-        description: data.description,
+        ...data,
         tags: data.tags.split(","),
-        notes: data.notes,
-        etat: data.etat,
       }),
     });
-    response = await response.json();
+ 
     return response;
   } catch (err) {
     throw new Error(`Erreur lors de la mise a jour du projet: ${err}`);
@@ -83,7 +80,7 @@ const updateEtatProjet = async (id, etat) => {
       },
       body: JSON.stringify({ etat }),
     });
-    response = await response.json();
+
     return response;
   } catch (err) {
     throw new Error(`Erreur lors de la mise a jour du projet`);
@@ -98,7 +95,7 @@ const selectionnerDossier = async (id) => {
         "Content-Type": "application/json",
       },
     });
-    response = await response.json();
+
     return response;
   } catch (err) {
     throw new Error(`Erreur lors de la mise a jour du projet ${err}`);
@@ -112,7 +109,7 @@ const ouvrirDossier = async (id) => {
         "Content-Type": "application/json",
       },
     });
-    response = await response.json();
+
     return response;
   } catch (err) {
     throw new Error(`Erreur lors de la mise a jour du projet ${err}`);

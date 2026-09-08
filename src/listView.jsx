@@ -3,7 +3,7 @@ import Project from './components/project'
 import { QueryClient,useSuspenseQuery,useMutation } from '@tanstack/react-query';
 import { getItem } from './lib/api';
 import { Spinner } from './components/ui/spinner';
-const listView = ({ projets,projet_tag, setProjets, projet_actif_id, setActive_id, active_tags, search, intRef }) => {
+const ListView = ({ projets,projet_tag, projet_actif_id, setActive_id, active_tags, search }) => {
 
 
   return (
@@ -16,7 +16,7 @@ const listView = ({ projets,projet_tag, setProjets, projet_actif_id, setActive_i
         <div className='flex flex-col gap-0'>
     
           {projets.map(p => {
-
+ 
             const match_search = p.titre.toLowerCase().includes(search.toLowerCase()) || search.trim() === ''
             
             let projet_actif_tags=[]
@@ -25,7 +25,7 @@ const listView = ({ projets,projet_tag, setProjets, projet_actif_id, setActive_i
             const match_tags = projet_actif_tags.length===0 || projet_actif_tags.some(pt=>active_tags.includes(pt)) || active_tags.length===0
 
             if(match_tags && match_search){
-              return <Project key={p.id_projet} projet={p} setProjets={setProjets} projet_actif_id={projet_actif_id} setActive_id={setActive_id} />
+              return <Project key={p.id_projet} projet={p} projet_actif_id={projet_actif_id} setActive_id={setActive_id} />
             }
           })}
         </div>
@@ -35,4 +35,4 @@ const listView = ({ projets,projet_tag, setProjets, projet_actif_id, setActive_i
   )
 }
 
-export default listView
+export default ListView

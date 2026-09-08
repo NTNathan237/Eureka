@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Tag, Trash2Icon } from 'lucide-react'
 import { Button } from './ui/button'
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, } from './ui/dialog'
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTrigger, } from './ui/dialog'
 import { deleteItem } from '../lib/api'
 import { useQueryClient, useMutation } from '@tanstack/react-query'
 const tag = ({ tag, is_active, adding = false, searching = false, libelle = null, added_tags, setAdded_tags, setActive_tags, active_tags, clickable = false }) => {
@@ -9,11 +9,11 @@ const tag = ({ tag, is_active, adding = false, searching = false, libelle = null
     const [active, setActive] = useState(is_active)
     const [isopen, setIsopen] = useState(false)
 
-
     const queryClient = useQueryClient()
     const deleteMutation = useMutation({
         mutationFn: () => deleteItem(tag.id_tag, "tag"),
         onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['projet_tag'] })
             queryClient.invalidateQueries({ queryKey: ['tag'] })
             setIsopen(false)
         }
@@ -28,7 +28,6 @@ const tag = ({ tag, is_active, adding = false, searching = false, libelle = null
                 if (active && adding) {
 
                     setAdded_tags(added_tags.filter(t => t !== tag.id_tag))
-                    console.log(added_tags)
                     setActive(false)
                 } else if (active && searching) {
 
@@ -37,11 +36,9 @@ const tag = ({ tag, is_active, adding = false, searching = false, libelle = null
                 } else if (!active && adding) {
 
                     setAdded_tags([...added_tags, tag.id_tag])
-                    console.log(added_tags)
                     setActive(true)
                 } else if (!active && searching) {
                     setActive_tags([...active_tags, tag.libelle])
-
                     setActive(true)
                 }
             }} className={` flex flex-row items-center text-[10px] ${clickable ? 'cursor-pointer' : null}  `}><Tag size={15} fill='#064a8f' color={`${active && clickable ? 'white' : '#064a8f'}`} /> {libelle || tag.libelle}</span>
@@ -52,8 +49,6 @@ const tag = ({ tag, is_active, adding = false, searching = false, libelle = null
                     </DialogTrigger>
                     <DialogContent className={'bg-white/80'}>
                         {
-
-
                             <>
                                 <DialogHeader className={'text-main font-bold'}>Supprimer un tag</DialogHeader>
 

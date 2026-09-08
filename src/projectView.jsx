@@ -35,21 +35,28 @@ const ecrit_etats = {
     "en_cours": 'En cours'
 }
 
-const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_tags, tags, projet_actif_id, setProjets }) => {
+const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, projet_actif_id }) => {
     const projet_actif = projets.find(p => p.id_projet === projet_actif_id)
+    const { register, reset, handleSubmit, formState, setValue, } = useForm({ resolver: zodResolver(projetSchema) })
 
     let [etat, setEtat] = useState("en_attente")
     let [projet_tags, setTags] = useState([])
     let [nouveau, setNouveau] = useState(false)
 
-    const selRef = useRef(null)
     const queryClient = useQueryClient()
-    const updatemutation = useMutation({
+    const updateEtatmutation = useMutation({
         mutationFn: () => updateEtatProjet(projet_actif_id, etat),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['projet'] })
+            queryClient.invalidateQueries({ queryKey: ['projet'] });
         }
 
+    })
+    const updateProjetMutation = useMutation({
+        mutationFn: (data) => updateProjet(projet_actif_id, data),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['projet'] })
+            queryClient.invalidateQueries({ queryKey: ['projet_tag'] })
+        }
     })
     const dossiermutation = useMutation({
         mutationFn: () => selectionnerDossier(projet_actif_id),
@@ -68,19 +75,22 @@ const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_ta
     }
 
     const handleUpdate = () => {
-        updatemutation.mutate()
+        updateEtatmutation.mutate()
+    }
+    const handleUpdateProjet = (data) => {
+        setNouveau(true)
+        setAdded_tags([])
+        updateProjetMutation.mutate(data)
+        reset()
     }
 
     useEffect(() => {
         if (projet_actif) {
             setTags(projet_tag.filter(pt => pt.projet_id === projet_actif.id_projet))
-            selRef.current.value = projet_actif.etat
-            setNouveau(true)
             setEtat(projet_actif.etat)
         }
-    }, [projet_actif])
+    }, [projet_actif,projet_tag])
 
-    const { register, reset, handleSubmit, formState, setValue, setValues } = useForm({ resolver: zodResolver(projetSchema) })
 
     useEffect(() => {
         try {
@@ -102,13 +112,9 @@ const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_ta
             {projet_actif ?
                 <div className='bg-white w-[100%] h-[750px] border border-main rounded-t-lg flex flex-col p-5 items-baseline gap-5'>
                     <h2 className={`text-main text-[20px] font-semibold`}>{projet_actif.titre}</h2>
-                    <select name="" ref={selRef} id="" className={`rounded-full w-[100px] text-[12px] p-0.5 font-medium ${themes_etats[etat]}`}
+                    <select value={etat} className={`rounded-full w-[100px] text-[12px] p-0.5 font-medium ${themes_etats[etat]}`}
                         onChange={(e) => {
                             setEtat(e.target.value)
-                            setProjets(projets.with(projets.findIndex(p => projet_actif.id_projet === p.id_projet), {
-                                ...projet_actif,
-                                etat: e.target.value
-                            }))
                             handleUpdate()
                         }}
                     >
@@ -120,7 +126,7 @@ const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_ta
                         <p>Creation: <span className='text-main font-medium'>{formatter_date(projet_actif.date_creation)}</span></p>
                         <p>Derniere mise à jour: <span className='text-main font-medium'>{formatter_date(projet_actif.date_modification)}</span></p>
                     </div>
-                    <div className='flex flex-row gap-2.5 items-center justify-center'>
+                    <div className='flex flex-row gap-2.5 w-[50%] items-baseline flex-wrap justify-baseline'>
                         {projet_tags.map(t => {
 
                             return <Tag libelle={t.libelle} is_active={false} clickable={false} />
@@ -130,12 +136,12 @@ const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_ta
                     <div className='p-2.5 pb-7 w-[80%] text-main rounded-lg'>{projet_actif.description}</div>
                     <div className='flex flex-row justify-between w-[90%]'>
                         <h3 className='text-main font-medium text-[17px]'>Notes de travail</h3>
-                        <Dialog >
-                            <DialogTrigger><Button variant='outline' className='bg-main/2 text-main border border-main'>Modifier</Button></DialogTrigger>
+                        <Dialog open={nouveau} >
+                            <DialogTrigger><Button onClick={() => setNouveau(true)} variant='outline' className='bg-main/2 text-main border border-main'>Modifier</Button></DialogTrigger>
 
                             <DialogContent>
                                 <DialogHeader className={'text-main font-bold'}>Mise à jour du projet</DialogHeader>
-                                <form onSubmit={handleSubmit((data) => updateProjet(projet_actif_id, data))} className='mb-5 bg-whitesmoke gap-2.5 flex flex-col'>
+                                <form onSubmit={handleSubmit((data) => handleUpdateProjet(data))} className='mb-5 bg-whitesmoke gap-2.5 flex flex-col'>
                                     {formState.isSubmitting ?
                                         <>
                                             <div className='flex flex-row gap-2.5 text-[20px] font-bold '>
@@ -151,11 +157,11 @@ const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_ta
                                         formState.isSubmitSuccessful && !nouveau ?
                                             <div className='flex flex-row gap-2.5 text-[20px] font-bold '>
                                                 <Check className={'size-10 text-main'} />
-                                                <span>Ajout effectué</span>
+                                                <span>Modification effectuée</span>
                                             </div>
                                             :
                                             <>
-                                                <input placeholder='Titre du projet' className='border-black p-1 border rounded-lg' value={projet_actif.titre} {...register('titre')} />
+                                                <input placeholder='Titre du projet' className='border-black p-1 border rounded-lg' defaultValue={projet_actif.titre} {...register('titre')} />
                                                 {formState.errors.titre && <div>{formState.errors.titre}</div>}
                                                 <Textarea {...register('description')} placeholder="Description du projet" className={'border-black'} defaultValue={projet_actif.description}></Textarea>
                                                 {formState.errors.description && <div>{formState.errors.description}</div>}
@@ -172,7 +178,7 @@ const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_ta
 
                                                 <DialogFooter>
                                                     <DialogClose><Button>Annuler</Button></DialogClose>
-                                                    <Button type='submit' className={'bg-main text-white px-4 py-2 rounded-lg border border-main'}>Ajouter</Button>
+                                                    <Button type='submit' className={'bg-main text-white px-4 py-2 rounded-lg border border-main'}>Modifier</Button>
                                                 </DialogFooter>
                                             </>
                                     }
@@ -202,4 +208,4 @@ const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_ta
 
 }
 
-export default projectView
+export default ProjectView

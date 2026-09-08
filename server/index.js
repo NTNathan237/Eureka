@@ -6,6 +6,7 @@ const app = express();
 const DB = require("./config/db");
 const corsOptions = require("./config/cors");
 const { execFile, execFileSync } = require("child_process");
+const { json } = require("zod");
 
 app.use(cors(corsOptions));
 app.use(express.json());
@@ -18,7 +19,7 @@ try {
 }
 
 app.get("/eureka/projet", (req, res) => {
-  const sql_get_projet = "SELECT * FROM projet";
+  const sql_get_projet = "SELECT * FROM projet ORDER BY date_modification DESC,date_creation ASC";
   DB.query(sql_get_projet, [], (err, result) => {
     if (err) {
       console.error("Erreur DB: ", err);
@@ -65,14 +66,30 @@ app.post("/eureka/projet", (req, res) => {
           console.error("Erreur DB: ", err);
           res.sendStatus(500);
         } else {
-          const sql_insert_tags = `${tags
-            .map((t) => {
-              return ` INSERT INTO projet_tag(projet_id,tag_id) VALUES(${result.rows[0].id_projet},${t})`;
-            })
-            .join(";")}`;
+          let promesses = [];
+          const id_projet = result.rows[0].id_projet
+          tags.forEach((t) => {
+            const insertion = new Promise(async (resolve, reject) => {
+              const sql_insert_tag = `INSERT INTO projet_tag(projet_id,tag_id) VALUES($1,$2)`;
+              DB.query(sql_insert_tag, [id_projet, t], (err, result) => {
+                if (err) {
+                  console.log(err);
+                  reject(err);
+                } else {
+                  resolve(result);
+                }
+              });
+            });
+            promesses.push(insertion);
+          });
 
-          await DB.query(sql_insert_tags);
-          res.status(200).json(result);
+          await Promise.all(promesses).then((filled, rejected) => {
+            if (rejected) {
+              res.sendStatus(500);
+            } else {
+              res.sendStatus(200);
+            }
+          });
         }
       },
     );
@@ -99,14 +116,29 @@ app.put("/eureka/projet/:id", (req, res) => {
             console.error("Erreur DB: ", err);
             res.sendStatus(500);
           } else {
-            const sql_insert_tags = `${tags
-              .map((t) => {
-                return ` INSERT INTO projet_tag(projet_id,tag_id) VALUES(${id_projet},${t})`;
-              })
-              .join(";")}`;
+            let promesses = [];
+            tags.forEach((t) => {
+              const insertion = new Promise(async (resolve, reject) => {
+                const sql_insert_tag = `INSERT INTO projet_tag(projet_id,tag_id) VALUES($1,$2)`;
+                DB.query(sql_insert_tag, [id_projet, t], (err, result) => {
+                  if (err) {
+                    console.log(err);
+                    reject(err);
+                  } else {
+                    resolve(result);
+                  }
+                });
+              });
+              promesses.push(insertion);
+            });
 
-            await DB.query(sql_insert_tags);
-            res.status(200).json(result);
+            await Promise.all(promesses).then((filled, rejected) => {
+              if (rejected) {
+                res.sendStatus(500);
+              } else {
+                res.sendStatus(200);
+              }
+            });
           }
         });
       }

@@ -11,44 +11,25 @@ import { getItem } from './lib/api'
 
 
 function App() {
-  const { isLoading: isLoadingProjets, data: dataProjets, error: errorProjets, isSuccess: isSuccessProjets } = useQuery({
-    queryKey: ["projet"],
-    queryFn: () => getItem('projet'),
-  });
-  const { isLoading: isLoadingTag, data: dataTags, error: errorTags, isSuccess: isSuccessTags } = useQuery({
-    queryKey: ['tag'],
-    queryFn: () => getItem('tag'),
-  })
-  const { isLoading: isLoadingProjet_tag, data: dataProjet_tag, error: errorProjet_tag, isSuccess: isSuccessProjet_tag } = useQuery({
-    queryKey: ["projet_tag"],
-    queryFn: () => getItem('projet_tag'),
-  })
+
+  function useItemQuery(item) {
+    const { data, error } = useQuery({
+      queryKey: [item],
+      queryFn: () => getItem(item),
+    });
+    return [data ?? [], error];
+  }
+
+  const [tags, errorTags] = useItemQuery("tag")
+  const [projets, errorProjets] = useItemQuery("projet");
+  const [projet_tag, errorProjet_tag] = useItemQuery("projet_tag")
 
   if (errorProjets || errorTags || errorProjet_tag) { console.error(errorProjets || errorTags || errorProjet_tag) }
-  const [projets, setProjets] = useState([])
+
   const [active_tags, setActive_tags] = useState([])
   const [added_tags, setAdded_tags] = useState([])
-  const [projet_tag, setProjet_tag] = useState([])
   const [search, setSearch] = useState('')
-  const [tags, setTags] = useState([])
   const [projet_actif_id, setActive_id] = useState(null)
-
-  useEffect(() => {
-    if (isSuccessProjets) {
-      setProjets(dataProjets)
-    }
-  }, [dataProjets, isSuccessProjets])
-
-  useEffect(() => {
-    if (isSuccessTags) {
-      setTags(dataTags)
-    }
-  }, [dataTags, isSuccessTags])
-  useEffect(() => {
-    if (isSuccessProjet_tag) {
-      setProjet_tag(dataProjet_tag)
-    }
-  }, [dataProjet_tag, isSuccessProjet_tag])
 
 
   return (
@@ -63,10 +44,10 @@ function App() {
           <div className='relative left-0 top-[-80px] m-0 bg-main w-[250px] h-[80px]'></div>
         </aside>
         <div className='flex flex-row justify-center gap-5 mt-5'>
-          <ListView projets={projets} projet_tag={projet_tag} projet_actif_id={projet_actif_id} search={search} setActive_id={setActive_id} active_tags={active_tags} setProjets={setProjets} />
+          <ListView projets={projets} projet_tag={projet_tag} projet_actif_id={projet_actif_id} search={search} setActive_id={setActive_id} active_tags={active_tags} />
           <section className='flex flex-col gap-5'>
-            <SearchView projets={projets} setAdded_tags={setAdded_tags} added_tags={added_tags} projet_actif_id={projet_actif_id} projet_tag={projet_tag} setProjet_tag={setProjet_tag} setSearch={setSearch} tags={tags} active_tags={active_tags} setActive_tags={setActive_tags} />
-            <ProjectView projet_actif_id={projet_actif_id} setAdded_tags={setAdded_tags} added_tags={added_tags} projet_tag={projet_tag} setActive_id={setActive_id} setProjets={setProjets} projets={projets} tags={tags} />
+            <SearchView setAdded_tags={setAdded_tags} added_tags={added_tags} setSearch={setSearch} tags={tags} active_tags={active_tags} setActive_tags={setActive_tags} />
+            <ProjectView projet_actif_id={projet_actif_id} setAdded_tags={setAdded_tags} added_tags={added_tags} projet_tag={projet_tag} projets={projets} tags={tags} />
           </section>
         </div>
       </main>

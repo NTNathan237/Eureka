@@ -15,14 +15,11 @@ import { createTag, createProject } from './lib/api'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 
-const searchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_tags, search, setSearch }) => {
+const SearchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_tags, setSearch }) => {
     const TagForm = useForm({ resolver: zodResolver(tagSchema) })
     const ProForm = useForm({ resolver: zodResolver(projetSchema) })
 
     const ref = useRef(null)
-    const formref = useRef(null)
-    const form2ref = useRef(null)
-    const tagref = useRef(null)
     let [nouveauP, setNouveauP] = useState(false)
     let [nouveauT, setNouveauT] = useState(false)
     const queryClient = useQueryClient()
@@ -31,8 +28,9 @@ const searchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
         mutationFn: (data) => createProject(data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['projet'] })
+            queryClient.invalidateQueries({ queryKey: ['projet_tag'] })
             setNouveauP(false)
-            resetProjet()
+            ProForm.reset()
         }
     })
 
@@ -41,7 +39,7 @@ const searchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['tag'] })
             setNouveauT(false)
-            resetTag()
+            TagForm.reset()
         }
     })
 
@@ -67,15 +65,21 @@ const searchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
 
             <div className='flex flex-col gap-5 w-[300px]'>
                 <input ref={ref} onInput={() => {
-                    setTimeout(() => { }, 300)
-                    setSearch(ref.current.value)
+                    setTimeout(() => { setSearch(ref.current.value) }, 300)
+
                 }} className={'focus:border-main border bg-gray-100 border-main  p-2 rounded-full delay-200 h-[30px] w-[300px] placeholder-main'} placeholder='Chercher une idee...' />
 
 
                 <div className='flex flex-row gap-2.5 w-[300px] flex-wrap'>
-                    {tags.map(t => {
-                        return <Tag key={t.id_tag} tag={t} is_active={false} searching={true} adding={false} clickable={true} setActive_tags={setActive_tags} active_tags={active_tags} />
-                    })}
+                    {tags ?
+                        tags.map(t => {
+                            return <Tag key={t.id_tag} tag={t} is_active={false} searching={true} adding={false} clickable={true} setActive_tags={setActive_tags} active_tags={active_tags} />
+                        }) :
+                        <div>
+                            Aucun tag pour l'instant......
+                        </div>
+                    }
+
                 </div>
 
             </div>
@@ -85,7 +89,7 @@ const searchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
 
                     <DialogContent className={'bg-white/80'}>
                         <DialogHeader className={'text-main font-bold'}>Ajouter un projet</DialogHeader>
-                        <form onSubmit={ProForm.handleSubmit(SubmitProjet)} ref={form2ref} className='mb-5 bg-whitesmoke gap-2.5 flex flex-col'>
+                        <form onSubmit={ProForm.handleSubmit(SubmitProjet)} className='mb-5 bg-whitesmoke gap-2.5 flex flex-col'>
                             {ProForm.formState.isSubmitting ?
                                 <>
                                     <div className='flex flex-row gap-2.5 text-[20px] font-bold '>
@@ -134,7 +138,7 @@ const searchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
 
                     <DialogContent className={'bg-white/80'}>
                         <DialogHeader className={'text-main font-bold'}>Ajouter un tag</DialogHeader>
-                        <form onSubmit={TagForm.handleSubmit(SubmitTag)} ref={formref}>
+                        <form onSubmit={TagForm.handleSubmit(SubmitTag)} >
                             {TagForm.formState.isSubmitting ?
                                 <>
                                     <div className='flex flex-row gap-2.5 text-[20px] font-bold bg-main/10'>
@@ -171,4 +175,4 @@ const searchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
     )
 }
 
-export default searchView
+export default SearchView

@@ -18,19 +18,17 @@ const ecrit_etats = {
     "en_cours": 'En cours'
 }
 
-
-const project = ({ projet_actif_id, projet, setActive_id, projets, setProjets, active_tags }) => {
+const Project = ({ projet_actif_id, projet, setActive_id, }) => {
 
     const [isopen, setIsopen] = useState(false)
-
 
     const queryClient = useQueryClient()
     const deleteMutation = useMutation({
         mutationFn: () => deleteItem(projet.id_projet, "projet"),
         onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['projet_tag'] })
             queryClient.invalidateQueries({ queryKey: ['projet'] })
             setIsopen(false)
-            console.log(isopen)
         }
 
     })
@@ -86,4 +84,4 @@ const project = ({ projet_actif_id, projet, setActive_id, projets, setProjets, a
     )
 }
 
-export default project
+export default Project
