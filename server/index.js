@@ -233,14 +233,14 @@ app.post("/eureka/projet/:id/selectionner-dossier", async (req, res) => {
     }
 
     const id_projet = req.params.id;
-    const psScript = `
+    const psScript = `  
       Add-Type -AssemblyName System.Windows.Forms
       $folderBrowser = New-Object System.Windows.Forms.FolderBrowserDialog
       if ($folderBrowser.ShowDialog() -eq 'OK') {
         $folderBrowser.SelectedPath
       }
     `;
-
+    console.time("powershell");
     execFile(
       "powershell",
       [
@@ -253,7 +253,9 @@ app.post("/eureka/projet/:id/selectionner-dossier", async (req, res) => {
         "-Command",
         psScript,
       ],
-      (error, stdout) => {
+      (error, stdout, stderr) => {
+        console.timeEnd("powershell");
+        console.log({ error, stdout, stderr });
         if (error) {
           console.error("Error selecting folder:", error);
           return res

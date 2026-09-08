@@ -74,7 +74,7 @@ const searchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
 
                 <div className='flex flex-row gap-2.5 w-[300px] flex-wrap'>
                     {tags.map(t => {
-                        return <Tag tag={t} is_active={false} searching={true} adding={false} clickable={true} setActive_tags={setActive_tags} active_tags={active_tags} />
+                        return <Tag key={t.id_tag} tag={t} is_active={false} searching={true} adding={false} clickable={true} setActive_tags={setActive_tags} active_tags={active_tags} />
                     })}
                 </div>
 

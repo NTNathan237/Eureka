@@ -182,10 +182,10 @@ const projectView = ({ projets, projet_tag, active_tags, setAdded_tags, added_ta
                     </div>
                     <Textarea className='bg-main/20 p-5 pb-7 py-3 w-[90%] text-main rounded-lg' value={projet_actif.notes}></Textarea>
                     <div className='gap-5 flex self-center'>
-                        <Button variant='full' className={'bg-main text-white'} ><ChartArea color='white' />Analyser le projet</Button>
+                        <Button variant='full' disabled title="Bientôt disponible" className={'bg-main text-white'} ><ChartArea color='white' />Analyser le projet</Button>
                         {projet_actif.chemin_dossier ?
                             <>
-                                <Button variant='outline' onClick={() => ouvrirDossierMutation.mutate()} className={'bg-main/5 text-main border border-main'} ><Folder fill='#064a8f' />Ouvrir le dossier</Button>
+                                <Button variant='outline' onClick={() => ouvrirDossierMutation.mutate()} className={'bg-main text-white border border-main'} ><Folder color='white' fontWeight={50} />Ouvrir le dossier</Button>
                                 <Button variant='outline' onClick={handleDossierMutation} className={'bg-main/5 text-main border border-main'} ><Folder fill='#064a8f' />Modifier le dossier</Button>
                             </>
                             :

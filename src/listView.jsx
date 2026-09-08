@@ -25,7 +25,7 @@ const listView = ({ projets,projet_tag, setProjets, projet_actif_id, setActive_i
             const match_tags = projet_actif_tags.length===0 || projet_actif_tags.some(pt=>active_tags.includes(pt)) || active_tags.length===0
 
             if(match_tags && match_search){
-              return <Project key={p.id} projet={p} setProjets={setProjets} projet_actif_id={projet_actif_id} setActive_id={setActive_id} />
+              return <Project key={p.id_projet} projet={p} setProjets={setProjets} projet_actif_id={projet_actif_id} setActive_id={setActive_id} />
             }
           })}
         </div>
