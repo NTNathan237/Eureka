@@ -37,9 +37,6 @@ const getItem = async (item) => {
   try {
     let response = await fetch(`${API_URL}/${item}`);
     response = await response.json();
-    if (!response.ok) {
-      throw new Error("Erreur lors de l'ajout du tag");
-    }
     return response;
   } catch (err) {
     throw new Error(`Erreur lors de la recuperation de ${item}`);

@@ -4,7 +4,7 @@ import { Textarea } from './components/ui/textarea'
 import Tag from './components/tag'
 import { Spinner } from './components/ui/spinner'
 import { ChartArea, Folder, Check } from 'lucide-react'
-import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTrigger, } from './components/ui/dialog'
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTrigger } from './components/ui/dialog'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { selectionnerDossier, updateEtatProjet, ouvrirDossier } from './lib/api'
 import { projetSchema } from './lib/zod'
@@ -140,7 +140,7 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
                         <Dialog open={nouveau} >
                             <DialogTrigger><Button onClick={() => setNouveau(true)} variant='outline' className='bg-main/2 text-main border border-main'>Modifier</Button></DialogTrigger>
 
-                            <DialogContent>
+                            <DialogContent className={'bg-white/80'}>
                                 <DialogHeader className={'text-main font-bold'}>Mise à jour du projet</DialogHeader>
                                 <form onSubmit={handleSubmit((data) => handleUpdateProjet(data))} className='mb-5 bg-whitesmoke gap-2.5 flex flex-col'>
                                     {formState.isSubmitting ?
