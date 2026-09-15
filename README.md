@@ -37,7 +37,7 @@ cd Eureka
 
 2. Installez les dépendances :
 ```bash
-npm install && cd server && npm install
+npm install
 ```
 ```bash
 cd server && npm install
