@@ -1,15 +1,15 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Check, Sheet, TagIcon, } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import Tag from './components/tag'
 import { Button } from './components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTrigger, } from './components/ui/dialog'
-import { Textarea } from './components/ui/textarea'
 import { Spinner } from './components/ui/spinner'
-import Tag from './components/tag'
-import { Check, Sheet, TagIcon, } from 'lucide-react'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import { tagSchema, projetSchema } from './lib/zod'
-import { createTag, createProject } from './lib/api'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Textarea } from './components/ui/textarea'
+import { createProject, createTag } from './lib/api'
+import { projetSchema, tagSchema } from './lib/zod'
 
 
 const SearchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_tags, setSearch }) => {
@@ -49,22 +49,26 @@ const SearchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
 
     useEffect(() => {
         try {
-            ProForm.setValue('tags', added_tags.join(','))
-            ProForm.setValue('notes', '')
-            ProForm.setValue('etat', 'en_attente')
+            if (added_tags) {
+                ProForm.setValue('tags', added_tags.join(','))
+                ProForm.setValue('notes', '')
+                ProForm.setValue('etat', 'en_attente')
+            }
+
+
         } catch (err) {
             console.log(err)
         }
-    }, [added_tags])
+    }, [added_tags, nouveauP])
 
     return (
-        <div className='bg-white w-[700px] h-[150px] border border-main rounded-lg flex flex-row items-center gap-10 p-4'>
+        <div className='bg-white w-[900px] h-[150px] border border-main rounded-lg flex flex-row items-center gap-10 p-4'>
 
-            <div className='flex flex-col gap-5 w-[300px]'>
+            <div className='flex flex-col gap-5 w-[500px]'>
                 <input ref={ref} onInput={() => {
                     setTimeout(() => { setSearch(ref.current.value) }, 300)
 
-                }} className={'focus:border-main border bg-gray-100 border-main  p-2 rounded-full delay-200 h-[30px] w-[300px] placeholder-main'} placeholder='Chercher une idee...' />
+                }} className={'focus:border-main border bg-gray-100 border-main  p-2 rounded-full delay-200 h-[30px] w-[500px] placeholder-main'} placeholder='Chercher une idee...' />
 
 
                 <div className='flex flex-row gap-2.5 w-[300px] flex-wrap'>
@@ -81,88 +85,130 @@ const SearchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
 
             </div>
             <div className='flex flex-col gap-2.5 '>
-                <Dialog open={nouveauP}>
-                    <DialogTrigger onClick={() => { setNouveauP(true) }} className={' flex bg-main rounded-lg flex-row items-center px-1.5 py-0.5'}><Sheet color='white' /><Button className={' font-semibold   text-white  border border-main'}>Ajouter un projet</Button></DialogTrigger>
+                <Dialog open={nouveauP} onOpenChange={setNouveauP}>
+                    <DialogTrigger asChild>
+                        <Button className="flex bg-main rounded-lg flex-row gap-1 items-center px-3 py-2 text-white font-semibold border border-main">
+                            <Sheet color="white" />
+                            <span className="">Ajouter un projet</span>
+                        </Button>
+                    </DialogTrigger>
 
-                    <DialogContent className={'bg-white/80'}>
-                        <DialogHeader className={'text-main font-bold'}>Ajouter un projet</DialogHeader>
-                        <form onSubmit={ProForm.handleSubmit(SubmitProjet)} className='mb-5 bg-whitesmoke gap-2.5 flex flex-col'>
-                            {ProForm.formState.isSubmitting ?
+                    <DialogContent className="bg-white/80">
+                        <DialogHeader className="text-main font-bold">Ajouter un projet</DialogHeader>
+
+
+                        <form onSubmit={ProForm.handleSubmit(SubmitProjet)} className="mb-5 bg-whitesmoke gap-2.5 flex flex-col">
+                            {ProForm.formState.isSubmitting ? (
                                 <>
-                                    <div className='flex flex-row gap-2.5 text-[20px] font-bold '>
-                                        <Spinner className={'size-10 text-main'} />
+                                    <div className="flex flex-row gap-2.5 text-[20px] font-bold">
+                                        <Spinner className="size-10 text-main" />
                                         <span>Chargement en cours.....</span>
                                     </div>
                                     <DialogFooter>
-                                        <DialogClose><Button>Annuler</Button></DialogClose>
-                                        <Button type='submit' disabled={ProForm.formState.isSubmitting} className={'bg-main text-white px-4 py-2 rounded-lg border border-main'} >Ajouter</Button>
+
+                                        <DialogClose asChild>
+                                            <Button type="button">Annuler</Button>
+                                        </DialogClose>
+                                        <Button type="submit" disabled={ProForm.formState.isSubmitting} className="bg-main text-white px-4 py-2 rounded-lg border border-main">
+                                            Ajouter
+                                        </Button>
                                     </DialogFooter>
                                 </>
-                                :
-                                ProForm.formState.isSubmitSuccessful && !nouveauP ?
-                                    <div className='flex flex-row gap-2.5 text-[20px] font-bold '>
-                                        <Check className={'size-10 text-main'} />
-                                        <span>Ajout effectué</span>
+                            ) : ProForm.formState.isSubmitSuccessful && !nouveauP ? (
+                                <div className="flex flex-row gap-2.5 text-[20px] font-bold">
+                                    <Check className="size-10 text-main" />
+                                    <span>Ajout effectué</span>
+                                </div>
+                            ) : (
+                                <>
+                                    <input placeholder="Titre du projet" className="border-black p-1 border rounded-lg" {...ProForm.register('titre')} />
+                                    {ProForm.formState.errors.titre ? <div className="text-red-500">{ProForm.formState.errors.titre.message}</div> : null}
+
+                                    <Textarea {...ProForm.register('description')} placeholder="Description du projet" className="border-black" />
+                                    {ProForm.formState.errors.description ? <div className="text-red-500">{ProForm.formState.errors.description.message}</div> : null}
+
+                                    <div className="flex flex-row gap-2.5 flex-wrap">
+                                        {tags.map((t) => (
+                                            <Tag key={t.id_tag} tag={t} adding={true} searching={false} active_tags={active_tags} setActive_tags={setActive_tags} added_tags={added_tags} setAdded_tags={setAdded_tags} clickable={true} />
+                                        ))}
                                     </div>
-                                    :
-                                    <>
-                                        <input placeholder='Titre du projet' className='border-black p-1 border rounded-lg' {...ProForm.register('titre')} />
-                                        {ProForm.formState.errors.titre && <div>{ProForm.formState.errors.titre}</div>}
-                                        <Textarea {...ProForm.register('description')} placeholder="Description du projet" className={'border-black'}></Textarea>
-                                        {ProForm.formState.errors.description && <div>{ProForm.formState.errors.description}</div>}
+                                    {ProForm.formState.errors.tags ? <div className="text-red-500">{`${ProForm.formState.errors.tags.message}`}</div> : null}
 
+                                    <DialogFooter>
 
-                                        <div className='flex flex-row gap-2.5 flex-wrap'>
-                                            {tags.map(t => {
-                                                return <Tag tag={t} adding={true} searching={false} active_tags={active_tags} setActive_tags={setActive_tags} added_tags={added_tags} setAdded_tags={setAdded_tags} clickable={true} />
-                                            })}
-
-                                        </div>
-                                        {ProForm.formState.errors.tags ? <div>{`${ProForm.formState.errors.tags.message}`}</div> : null}
-
-                                        <DialogFooter>
-                                            <DialogClose><Button>Annuler</Button></DialogClose>
-                                            <Button type='submit' className={'bg-main text-white px-4 py-2 rounded-lg border border-main'}>Ajouter</Button>
-                                        </DialogFooter>
-                                    </>
-                            }
+                                        <DialogClose asChild>
+                                            <Button type="button" onClick={() => setNouveauP(false)}>
+                                                Annuler
+                                            </Button>
+                                        </DialogClose>
+                                        <Button type="submit" className="bg-main text-white px-4 py-2 rounded-lg border border-main">
+                                            Ajouter
+                                        </Button>
+                                    </DialogFooter>
+                                </>
+                            )}
                         </form>
                     </DialogContent>
                 </Dialog>
 
-                <Dialog open={nouveauT}>
-                    <DialogTrigger><Button onClick={() => setNouveauT(true)} className={'border-main text-main border-main border bg-main/5 rounded-lg py-2 px-4'} ><TagIcon fill="#064a8f" />Ajouter un tag</Button></DialogTrigger>
+                <Dialog open={nouveauT} onOpenChange={setNouveauT}>
+                    <DialogTrigger asChild>
+                        <Button className="border-main text-main border bg-main/5 rounded-lg py-2 px-4">
+                            <TagIcon fill="#064a8f" />
+                            Ajouter un tag
+                        </Button>
+                    </DialogTrigger>
 
-                    <DialogContent className={'bg-white/80'}>
-                        <DialogHeader className={'text-main font-bold'}>Ajouter un tag</DialogHeader>
-                        <form onSubmit={TagForm.handleSubmit(SubmitTag)} >
-                            {TagForm.formState.isSubmitting ?
+                    <DialogContent className="bg-white/80">
+                        <DialogHeader className="text-main font-bold">Ajouter un tag</DialogHeader>
+
+                        <form onSubmit={TagForm.handleSubmit(SubmitTag)} className="flex flex-col gap-4">
+                            {TagForm.formState.isSubmitting ? (
                                 <>
-                                    <div className='flex flex-row gap-2.5 text-[20px] font-bold bg-main/10'>
-                                        <Spinner className={'size-10 text-main'} />
+                                    <div className="flex flex-row items-center gap-2.5 text-[20px] font-bold bg-main/10 p-4 rounded-lg">
+                                        <Spinner className="size-10 text-main" />
                                         <span>Chargement en cours.....</span>
                                     </div>
                                     <DialogFooter>
-                                        <DialogClose><Button>Annuler</Button></DialogClose>
-                                        <Button type='submit' disabled={TagForm.formState.isSubmitting} className={'bg-main text-white px-4 py-2 rounded-lg border border-main'} >Ajouter</Button>
+                                        <DialogClose asChild>
+                                            <Button type="button">Annuler</Button>
+                                        </DialogClose>
+                                        <Button type="submit" disabled className="bg-main text-white px-4 py-2 rounded-lg border border-main">
+                                            Ajouter
+                                        </Button>
                                     </DialogFooter>
                                 </>
-                                :
-                                !TagForm.formState.isSubmitSuccessful && nouveauT ?
-                                    <>
-                                        <input placeholder='Libelle du tag' className='mb-5 bg-whitesmoke p-1 border border-black rounded-lg' {...TagForm.register('libelle')} />
-                                        {TagForm.formState.errors.libelle && <p>{TagForm.formState.errors.libelle.message}</p>}
-                                        <DialogFooter>
-                                            <DialogClose><Button>Annuler</Button></DialogClose>
-                                            <Button type='submit' disabled={TagForm.formState.isSubmitting} className={'bg-main text-white px-4 py-2 rounded-lg border border-main'} >Ajouter</Button>
-                                        </DialogFooter>
-                                    </>
-                                    :
-                                    <div className='flex flex-row gap-2.5 text-[20px] font-bold '>
-                                        <Check className={'size-10 text-main'} />
-                                        <span>Ajout effectué</span>
+                            ) : TagForm.formState.isSubmitSuccessful ? (
+                                <div className="flex flex-row items-center gap-2.5 text-[20px] font-bold p-4">
+                                    <Check className="size-10 text-main" />
+                                    <span>Ajout effectué</span>
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="flex flex-col gap-1">
+                                        <input
+                                            placeholder="Libelle du tag"
+                                            className="bg-whitesmoke p-2 border border-black rounded-lg"
+                                            {...TagForm.register('libelle')}
+                                        />
+                                        {TagForm.formState.errors.libelle && (
+                                            <p className="text-red-500 text-sm">{TagForm.formState.errors.libelle.message}</p>
+                                        )}
                                     </div>
-                            }</form>
+
+                                    <DialogFooter>
+                                        <DialogClose asChild>
+                                            <Button type="button" onClick={() => setNouveauT(false)}>
+                                                Annuler
+                                            </Button>
+                                        </DialogClose>
+                                        <Button type="submit" className="bg-main text-white px-4 py-2 rounded-lg border border-main">
+                                            Ajouter
+                                        </Button>
+                                    </DialogFooter>
+                                </>
+                            )}
+                        </form>
                     </DialogContent>
                 </Dialog>
             </div>

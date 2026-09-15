@@ -53,7 +53,7 @@ function App() {
               <DialogHeader className={'text-main font-bold'}>Soon...</DialogHeader>
               <DialogDescription>Bientot disponible.........</DialogDescription>
               <DialogFooter>
-                <DialogClose onClick={() => setOpen(false)}><Button>Retour</Button></DialogClose>
+                <DialogClose className={'bg-main text-white border-0 rounded-md'} onClick={() => setOpen(false)}><Button>Retour</Button></DialogClose>
               </DialogFooter>
             </DialogContent> 
 
@@ -61,7 +61,7 @@ function App() {
         </aside>
         <div className='flex flex-row justify-center gap-5 mt-5'>
           <ListView projets={projets} projet_tag={projet_tag} projet_actif_id={projet_actif_id} search={search} setActive_id={setActive_id} active_tags={active_tags} />
-          <section className='flex flex-col gap-5'>
+          <section className='flex w-[900px] flex-col gap-5'>
             <SearchView setAdded_tags={setAdded_tags} added_tags={added_tags} setSearch={setSearch} tags={tags} active_tags={active_tags} setActive_tags={setActive_tags} />
             <ProjectView projet_actif_id={projet_actif_id} setAdded_tags={setAdded_tags} added_tags={added_tags} projet_tag={projet_tag} projets={projets} tags={tags} />
           </section>

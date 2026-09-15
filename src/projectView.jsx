@@ -42,6 +42,7 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
 
     let [etat, setEtat] = useState("en_attente")
     let [nouveau, setNouveau] = useState(false)
+    let [info, setInfo] = useState({ err: null, isopen: false })
 
 
     const queryClient = useQueryClient()
@@ -61,6 +62,7 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
     })
     const dossiermutation = useMutation({
         mutationFn: () => selectionnerDossier(projet_actif_id),
+        onError: (err) => { alert(err + "\nPS: Cette fonctionnalité ne fonctionne qu'avec le powershell de Windows pour l'instant") },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['projet'] })
         }
@@ -87,7 +89,6 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
 
     useEffect(() => {
         if (projet_actif) {
-            setTags(projet_tag.filter(pt => pt.projet_id === projet_actif.id_projet))
             setEtat(projet_actif.etat)
         }
     }, [projet_actif, projet_tag])
@@ -111,7 +112,7 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
 
         <>
             {projet_actif ?
-                <div className='bg-white w-[100%] h-[750px] border border-main rounded-t-lg flex flex-col p-5 items-baseline gap-5'>
+                <div className='bg-white w-[100%] h-[750px] border border-main rounded-t-lg flex flex-col p-10 items-baseline gap-5'>
                     <h2 className={`text-main text-[20px] font-semibold`}>{projet_actif.titre}</h2>
                     <select value={etat} className={`rounded-full w-[100px] text-[12px] p-0.5 font-medium ${themes_etats[etat]}`}
                         onChange={(e) => {
@@ -137,6 +138,7 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
                     <div className='p-2.5 pb-7 w-[80%] text-main rounded-lg'>{projet_actif.description}</div>
                     <div className='flex flex-row justify-between w-[90%]'>
                         <h3 className='text-main font-medium text-[17px]'>Notes de travail</h3>
+
                         <Dialog open={nouveau} >
                             <DialogTrigger><Button onClick={() => setNouveau(true)} variant='outline' className='bg-main/2 text-main border border-main'>Modifier</Button></DialogTrigger>
 

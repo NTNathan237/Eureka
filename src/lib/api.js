@@ -102,11 +102,11 @@ const selectionnerDossier = async (id) => {
       },
     });
     if (!response.ok) {
-      throw new Error("Erreur lors de l'ajout du tag");
+      throw new Error("Erreur lors de l'ajout du dossier");
     }
     return response;
   } catch (err) {
-    throw new Error(`Erreur lors de la mise a jour du projet ${err}`);
+    throw new Error(`Erreur lors de la selection du dossier ${err}`);
   }
 };
 const ouvrirDossier = async (id) => {
@@ -118,11 +118,11 @@ const ouvrirDossier = async (id) => {
       },
     });
     if (!response.ok) {
-      throw new Error("Erreur lors de l'ajout du tag");
+      throw new Error("Erreur lors de l'ouverture du dossier");
     }
     return response;
   } catch (err) {
-    throw new Error(`Erreur lors de la mise a jour du projet ${err}`);
+    throw new Error(`Erreur lors de l'ouveture du dossier ${err}`);
   }
 };
 
