@@ -1,122 +1,144 @@
-# 🚀 Eureka - Application de Gestion de Projets
+# Eureka
 
-Une application web moderne et intuitive pour gérer vos projets efficacement, construite avec React et Vite.
+Application web pour recueillir ses idées de projets : titre, description, notes, tags, état et recherche. Chaque utilisateur ne voit que ses propres données.
 
-![JavaScript](https://img.shields.io/badge/JavaScript-60.1%25-F7DF1E?logo=javascript)
-![CSS](https://img.shields.io/badge/CSS-39.8%25-1572B6?logo=css3)
-![HTML](https://img.shields.io/badge/HTML-0.1%25-E34C26?logo=html5)
+## Stack
 
-## 📋 À propos
+| Partie | Technologies |
+|---|---|
+| Front | React 19, Vite, Tailwind CSS v4, shadcn/ui, TanStack Query, React Hook Form, Zod |
+| API | Node.js, Express 5, `pg`, Zod |
+| Base | PostgreSQL |
+| Sécurité | JWT (HS256, 2 h), bcrypt (coût 12), Helmet, CORS en liste blanche, limitation de débit |
 
-**Eureka** est une application de gestion de projets qui vous permet de :
-
-- ✅ Créer et organiser vos projets
-- 📊 Visualiser la progression de vos projets
-
-## 🛠️ Stack Technologique
-
-- **React** - Bibliothèque JavaScript pour construire l'interface utilisateur
-- **Vite** - Outil de build ultra-rapide et serveur de développement
-- **TailWindCSS** - Styles et mise en page
-- **HTML** - Structuration du contenu
-
-## 🚀 Démarrage Rapide
-
-### Prérequis
-
-- Node.js (v16 ou supérieur)
-- npm ou yarn
-
-### Installation
-
-1. Clonez le repository :
-```bash
-git clone https://github.com/NTNathan237/Eureka.git
-cd Eureka
-```
-
-2. Installez les dépendances :
-```bash
-npm install
-```
-```bash
-cd server && npm install
-```
-
-3. Lancez le projet :
-```bash
-npm run dev
-```
-```bash
-cd server && npm run start
-```
-
-4. Ouvrez votre navigateur et accédez à `http://localhost:5173`
-
-## 📦 Scripts Disponibles
-
-```bash
-# Démarrage du serveur de développement
-npm run dev
-
-# Build pour la production
-npm run build
-
-# Prévisualiser le build
-npm run preview
-
-# Linter le code (ESLint)
-npm run lint
-```
-
-## 📁 Structure du Projet
+## Structure
 
 ```
-Eureka/
-├── src/
-│   ├── components/     # Composants React réutilisables
-│   ├── pages/          # Pages principales de l'application
-│   ├── styles/         # Fichiers CSS et mise en page
-│   ├── App.jsx         # Composant racine
-│   └── main.jsx        # Point d'entrée
+.
+├── src/                  # front React
 ├── server/
-│   ├── config/         # Configuration CORS et base de données
-│   ├── schema_eureka   # Setup de las base de données Pg
-│   ├── index.js        # Fichier principal d'entrée backend
-│   ├── package.json    # Dépendances du Backend
-├── public/             # Fichiers statiques
-├── index.html          # HTML principal
-├── vite.config.js      # Configuration Vite
-├── package.json        # Dépendances du Frontend
-└── README.md           # Ce fichier
+│   ├── config/           # base, CORS, variables d'environnement
+│   ├── controllers/      # authentification
+│   ├── middlewares/      # vérification du JWT
+│   ├── routes/           # routes /auth
+│   ├── index.js          # routes projets et tags
+│   └── schema_eureka.sql # schéma de la base
+└── netlify.toml
 ```
 
-## 🎨 Fonctionnalités Principales
+## Installation locale
 
-### Gestion des Projets
-- Créer, modifier et supprimer des projets
-- Définir des priorités et des dates limite
-- Ajouter des descriptions détaillées
+Prérequis : Node.js 24 et PostgreSQL.
 
+### 1. Base de données
 
-### Interface Utilisateur
-- Navigation intuitive
-- Expérience utilisateur fluide
+```bash
+createdb eureka
+psql -d eureka -f server/schema_eureka.sql
+```
 
-## 📝 Licence
+### 2. API
 
-Ce projet est sous licence MIT. Voir le fichier `LICENSE` pour plus de détails.
+```bash
+cd server
+npm ci
+cp .env.example .env   # puis remplir les valeurs
+npm run dev
+```
 
-## 📞 Support
+| Variable | Rôle |
+|---|---|
+| `DATABASE_URL` | Chaîne de connexion. Remplace les variables `DB_*` |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Connexion locale |
+| `DB_SSL` | `true` pour une base hébergée, `false` en local |
+| `JWT_SECRET` | 32 caractères minimum en production |
+| `NODE_ENV` | `development` ou `production` |
+| `PORT` | `3000` en local, fourni par l'hébergeur en production |
+| `CORS_ORIGINS` | Origines autorisées, séparées par des virgules, sans `/` final |
 
-Pour toute question ou problème :
-- Créez une issue sur GitHub
-- Contactez l'équipe de développement
+Générer un secret :
 
-## 👨‍💻 Auteur
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
 
-**Nathan** - [@NTNathan237](https://github.com/NTNathan237)
+### 3. Front
 
----
+Depuis la racine, créer un fichier `.env` :
 
-**Construire, organiser, réussir - Avec Eureka ! 🌟**
+```
+VITE_API_URL=http://localhost:3000
+```
+
+```bash
+npm ci
+npm run dev
+```
+
+L'application est servie sur `http://localhost:5173`.
+
+`VITE_KAIROS_URL` (facultative) affiche un lien vers Kairos.
+
+## API
+
+| Méthode | Route | JWT | Rôle |
+|---|---|---|---|
+| GET | `/` | non | Nom et version de l'API |
+| GET | `/health` | non | État de l'API et de la base |
+| POST | `/auth/register` | non | Inscription (`name`, `email`, `password` de 8 à 72 caractères) |
+| POST | `/auth/login` | non | Connexion, renvoie `token` et `user` |
+| GET | `/auth/profile` | oui | Profil |
+| GET, POST | `/projet` | oui | Lister, créer |
+| PUT, DELETE | `/projet/:id` | oui | Modifier, supprimer |
+| PUT | `/projet/:id/etat` | oui | Changer l'état |
+| GET, POST | `/tag` | oui | Lister, créer |
+| DELETE | `/tag/:id` | oui | Supprimer |
+| GET | `/projet_tag` | oui | Liens entre projets et tags |
+
+En-tête d'authentification : `Authorization: Bearer <token>`.
+
+États possibles : `en_attente`, `en_cours`, `fini`, `abandon`.
+
+## Déploiement
+
+### Base : Neon
+
+Appliquer `server/schema_eureka.sql` avec la chaîne de connexion directe.
+
+### API : Render (Web Service)
+
+| Réglage | Valeur |
+|---|---|
+| Root Directory | `server` |
+| Build Command | `npm ci` |
+| Start Command | `npm start` |
+| Health Check Path | `/` |
+
+Variables : `DATABASE_URL` (chaîne « pooled »), `DB_SSL=true`, `NODE_ENV=production`, `NODE_VERSION=24.14.0`, `JWT_SECRET`, `CORS_ORIGINS`. Ne pas définir `PORT`.
+
+### Front : Netlify
+
+La commande de build (`npm run build`) et le dossier publié (`dist`) sont dans `netlify.toml`.
+
+Variable : `VITE_API_URL=https://<service>.onrender.com`. Elle est lue au build : redéployer après chaque changement.
+
+Reporter ensuite l'URL Netlify dans `CORS_ORIGINS` sur Render.
+
+## Sauvegarde et restauration
+
+Utiliser la chaîne directe de Neon et une version de `pg_dump` au moins égale à celle du serveur.
+
+```bash
+# Sauvegarde
+pg_dump "$DATABASE_URL_DIRECTE" -Fc -f eureka.dump
+
+# Test de restauration dans une base vide
+createdb eureka_test
+pg_restore --no-owner --no-privileges -d eureka_test eureka.dump
+```
+
+Ne jamais committer une sauvegarde ni un fichier `.env`.
+
+## Auteur
+
+Ngayap Nathan
