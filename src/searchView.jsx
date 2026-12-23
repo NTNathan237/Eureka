@@ -62,7 +62,7 @@ const SearchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
     }, [added_tags, nouveauP])
 
     return (
-        <div className='bg-white w-[900px] h-[150px] border border-main rounded-lg flex flex-row items-center gap-10 p-4'>
+        <div className='bg-white w-[800px] h-[150px] border border-main rounded-lg flex flex-row items-center gap-10 p-4'>
 
             <div className='flex flex-col gap-5 w-[500px]'>
                 <input ref={ref} onInput={() => {
@@ -71,7 +71,7 @@ const SearchView = ({ tags, active_tags, added_tags, setAdded_tags, setActive_ta
                 }} className={'focus:border-main border bg-gray-100 border-main  p-2 rounded-full delay-200 h-[30px] w-[500px] placeholder-main'} placeholder='Chercher une idee...' />
 
 
-                <div className='flex flex-row gap-2.5 w-[300px] flex-wrap'>
+                <div className='flex flex-row gap-2.5 w-[700px] flex-wrap'>
                     {tags ?
                         tags.map(t => {
                             return <Tag key={t.id_tag} tag={t} searching={true} adding={false} clickable={true} setActive_tags={setActive_tags} active_tags={active_tags} />

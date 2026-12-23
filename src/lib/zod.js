@@ -9,7 +9,7 @@ const projetSchema = z.object({
 });
 
 const tagSchema = z.object({
-  libelle: z.string().min(1, "Toi meme bro 😑"),
+  libelle: z.string().min(1, "Au moins un caractere est necessaire"),
 });
 
 export { tagSchema, projetSchema };

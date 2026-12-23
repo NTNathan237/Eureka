@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Badge } from './ui/badge'
 import { Check, Trash2Icon } from 'lucide-react'
 import { Button } from './ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger, } from './ui/dialog'
@@ -38,15 +39,12 @@ const Project = ({ projet_actif_id, projet, setActive_id, }) => {
 
     return (
         <>
-            <div className={`p-2 py-2.5 border-main border-y flex flex-row justify-between items-center ${projet_actif_id === projet.id_projet ? 'bg-main/20 border-l-[3px]' : 'bg-main/5'}`} onClick={() => {
+            <div className={`cursor-pointer p-2 py-2.5 border-main border-y flex flex-row justify-between items-center transition-colors hover:bg-main/10 ${projet_actif_id === projet.id_projet ? 'bg-main/20 border-l-[3px]' : 'bg-main/5'}`} onClick={() => {
                 setActive_id(projet.id_projet)
             }}>
                 <div>
                     <h3 className='text-main text-[18px] font-medium'>{projet.titre}</h3>
-                    <div className='flex flex-row gap-2 items-center'>
-                        <div className={`w-2 h-2 rounded-full ${themes_etat[projet.etat || 'en_attente']}`}></div>
-                        <span>{ecrit_etats[projet.etat || 'en_attente']}</span>
-                    </div>
+                    <Badge statut={projet.etat || 'en_attente'}>{ecrit_etats[projet.etat || 'en_attente']}</Badge>
                 </div>
 
                 <Dialog open={isopen} onOpenChange={setIsopen}>

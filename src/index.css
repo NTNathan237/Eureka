@@ -1,11 +1,31 @@
-@import "tailwindcss";
-@import "../output.css";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import '../input.css';
 
-@custom-variant dark (&:is(.dark *));
+@theme {
+  --color-main-50: #e8eef5;
+  --color-main-100: #d1deeb;
+  --color-main-200: #a3bdd7;
+  --color-main-300: #759cc3;
+  --color-main-400: #477baf;
+  --color-main-500: #1a5a9b;
+  --color-main-600: #064a8f;
+  --color-main-700: #053b73;
+  --color-main-800: #042c56;
+  --color-main-900: #021d3a;
+  --color-success: #166534;
+  --color-failure: #b91c1c;
+  --color-pending: #064a8f;
+}
 
-body{
-  background-color: #C4C2C2;
+@layer base {
+  body {
+    background-color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }

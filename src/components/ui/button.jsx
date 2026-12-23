@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        default: "bg-primary text-primary-foreground hover:bg-main-100",
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
@@ -46,6 +46,8 @@ function Button({
   variant = "default",
   size = "default",
   asChild = false,
+  loading = false,
+  disabled = false,
   ...props
 }) {
   const Comp = asChild ? Slot.Root : "button"
@@ -55,9 +57,11 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props} />
-  );
+      className={cn(buttonVariants({ variant, size, className }), loading && "before:size-4 before:animate-spin before:rounded-full before:border-2 before:border-current before:border-r-transparent")}
+      {...props}
+      aria-busy={loading || undefined}
+      disabled={loading || disabled}
+    />
+  )
 }
-
 export { Button, buttonVariants }

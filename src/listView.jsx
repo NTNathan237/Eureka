@@ -1,17 +1,19 @@
 import Project from './components/project'
+import { EmptyState } from './components/ui/empty-state'
 
 const ListView = ({ projets, projet_tag, projet_actif_id, setActive_id, active_tags, search }) => {
 
 
   return (
     <>
-      <div className='bg-white w-[250px] flex flex-col rounded-t-lg gap-15 border-main border overflow-auto'>
+      <div className='bg-white w-full md:w-64 shrink-0 flex flex-col rounded-t-lg gap-15 border-main border overflow-auto'>
         <div className='bg-main flex justify-center items-center rounded-t-lg py-5'>
           <h3 className='text-white font-bold text-[25px]'>Projets</h3>
         </div>
 
         <div className='flex flex-col gap-0'>
 
+          {projets.length === 0 && <EmptyState titre='Aucun projet' description='Ajoute un projet pour commencer.' className='m-4' />}
           {projets.map(p => {
 
             const match_search = p.titre.toLowerCase().includes(search.toLowerCase()) || search.trim() === ''

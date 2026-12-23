@@ -1,3 +1,4 @@
+import { classesStatut } from './components/ui/badge'
 import { useEffect, useState } from 'react'
 import { Button } from './components/ui/button'
 import { Textarea } from './components/ui/textarea'
@@ -6,7 +7,7 @@ import { Spinner } from './components/ui/spinner'
 import { ChartArea, Folder, Check } from 'lucide-react'
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTrigger } from './components/ui/dialog'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { selectionnerDossier, updateEtatProjet, ouvrirDossier } from './lib/api'
+import { updateEtatProjet } from './lib/api'
 import { projetSchema } from './lib/zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -47,12 +48,11 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
 
     const queryClient = useQueryClient()
     const updateEtatmutation = useMutation({
-        mutationFn: () => updateEtatProjet(projet_actif_id, etat),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['projet'] });
-        }
-
-    })
+  mutationFn: (valeur) => updateEtatProjet(projet_actif_id, valeur),
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['projet'] });
+  },
+});
     const updateProjetMutation = useMutation({
         mutationFn: (data) => updateProjet(projet_actif_id, data),
         onSuccess: () => {
@@ -60,26 +60,10 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
             queryClient.invalidateQueries({ queryKey: ['projet_tag'] })
         }
     })
-    const dossiermutation = useMutation({
-        mutationFn: () => selectionnerDossier(projet_actif_id),
-        onError: (err) => { alert(err + "\nPS: Cette fonctionnalité ne fonctionne qu'avec le powershell de Windows pour l'instant") },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['projet'] })
-        }
-    })
-    const ouvrirDossierMutation = useMutation({
-        mutationFn: () => ouvrirDossier(projet_actif_id),
-        onError: (err) => {
-            console.error(`Erreur lors de l'ouverture du dossier ${err}`)
-        }
-    })
-    const handleDossierMutation = () => {
-        dossiermutation.mutate()
-    }
 
-    const handleUpdate = () => {
-        updateEtatmutation.mutate()
-    }
+    const handleUpdate = (valeur) => {
+  updateEtatmutation.mutate(valeur);
+};
     const handleUpdateProjet = (data) => {
         setNouveau(true)
         setAdded_tags([])
@@ -113,11 +97,11 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
         <>
             {projet_actif ?
                 <div className='bg-white w-[100%] h-[750px] border border-main rounded-t-lg flex flex-col p-10 items-baseline gap-5'>
-                    <h2 className={`text-main text-[20px] font-semibold`}>{projet_actif.titre}</h2>
-                    <select value={etat} className={`rounded-full w-[100px] text-[12px] p-0.5 font-medium ${themes_etats[etat]}`}
+                    <h2 className={`text-main text-[25px] font-semibold`}>{projet_actif.titre}</h2>
+                    <select value={etat} aria-label="État" className={`rounded-full px-2 py-1 text-xs font-medium ${classesStatut[etat]}`}
                         onChange={(e) => {
                             setEtat(e.target.value)
-                            handleUpdate()
+                            handleUpdate(e.target.value)
                         }}
                     >
                         {etats.map(e => {
@@ -165,9 +149,9 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
                                             :
                                             <>
                                                 <input placeholder='Titre du projet' className='border-black p-1 border rounded-lg' defaultValue={projet_actif.titre} {...register('titre')} />
-                                                {formState.errors.titre && <div>{formState.errors.titre}</div>}
+                                                {formState.errors.titre && <div className="text-red-500">{formState.errors.titre.message}</div>}
                                                 <Textarea {...register('description')} placeholder="Description du projet" className={'border-black'} defaultValue={projet_actif.description}></Textarea>
-                                                {formState.errors.description && <div>{formState.errors.description}</div>}
+                                                {formState.errors.description && <div className="text-red-500">{formState.errors.description.message}</div>}
                                                 <Textarea {...register('notes')} placeholder="Notes de travail" className={'border-black'} defaultValue={projet_actif.notes}></Textarea>
 
 
@@ -192,14 +176,6 @@ const ProjectView = ({ projets, projet_tag, setAdded_tags, added_tags, tags, pro
                     <Textarea className='bg-main/20 p-5 pb-7 py-3 w-[90%] text-main rounded-lg' value={projet_actif.notes}></Textarea>
                     <div className='gap-5 flex self-center'>
                         <Button variant='full' disabled title="Bientôt disponible" className={'bg-main text-white'} ><ChartArea color='white' />Analyser le projet</Button>
-                        {projet_actif.chemin_dossier ?
-                            <>
-                                <Button variant='outline' onClick={() => ouvrirDossierMutation.mutate()} className={'bg-main text-white border border-main'} ><Folder color='white' fontWeight={50} />Ouvrir le dossier</Button>
-                                <Button variant='outline' onClick={handleDossierMutation} className={'bg-main/5 text-main border border-main'} ><Folder fill='#064a8f' />Modifier le dossier</Button>
-                            </>
-                            :
-                            <Button variant='outline' onClick={handleDossierMutation} className={'bg-main/5 text-main border border-main'} ><Folder fill='#064a8f' />Selectionner le dossier</Button>
-                        }
                     </div>
                 </div>
                 : <div className='bg-white w-[100%] h-[750px] border border-main rounded-t-lg flex flex-col p-5 items-center gap-5'>
